@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Пульт Hub" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Пульт iPhone · Antigravity Hub</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-elev: #131a2a;
+      --bg-card: #182135;
+      --bg-card-hover: #1e2942;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.light {
+      --bg: #f2f4f8;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      display: inline-block;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    main {
+      flex: 1;
+      padding: 14px 14px 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .pill-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+    }
+
+    .calendar-frame-wrap {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      height: calc(100dvh - 255px);
+      min-height: 430px;
+      position: relative;
+    }
+
+    .calendar-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .empty-cal {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .action-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .action-tile:active {
+      transform: scale(0.96);
+      background: var(--bg-card-hover);
+    }
+
+    .action-tile.loading {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      background: var(--accent-soft);
+    }
+
+    .tile-icon.green { background: var(--green-soft); }
+    .tile-icon.amber { background: var(--amber-soft); }
+    .tile-icon.purple { background: rgba(139, 92, 246, 0.18); }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tile-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .notice {
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .notice.amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .notice.blue {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.32);
+    }
+
+    .notice.green {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+    }
+
+    .btn-telegram {
+      background: linear-gradient(135deg, #229ed9, #0088cc);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .run-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .run-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .run-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: var(--green-soft); color: var(--green); }
+    .badge.run { background: var(--amber-soft); color: var(--amber); }
+    .badge.err { background: var(--red-soft); color: var(--red); }
+
+    .scenario-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .scenario-strip::-webkit-scrollbar { display: none; }
+
+    .scenario-pill {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scenario-pill:active {
+      transform: scale(0.95);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .device-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .device-card.on {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.24), rgba(139, 92, 246, 0.16));
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    .device-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .device-icon { font-size: 22px; }
+
+    .switch-pill {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      position: relative;
+      transition: background 0.18s ease;
+    }
+
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.18s ease;
+    }
+
+    .device-card.on .switch-pill { background: var(--green); }
+    .device-card.on .switch-pill::after { transform: translateX(16px); }
+
+    .device-name { font-size: 14px; font-weight: 700; }
+    .device-room { font-size: 11px; color: var(--text-muted); }
+
+    .prompt-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .prompt-item:last-child { margin-bottom: 0; }
+    .prompt-item:active { transform: scale(0.98); }
+    .prompt-text { font-size: 13px; line-height: 1.35; }
+
+    .copy-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tab-btn .t-ico { font-size: 20px; line-height: 1.1; }
+    .tab-btn.active { color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.62);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid var(--border);
+      padding: 18px 16px calc(22px + var(--safe-bottom));
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 17px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--accent); }
+    .field small {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 80;
+      background: #111827;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="status-dot"></span>
+          Пульт Hub
+        </div>
+        <div class="brand-sub" id="mskClock">Москва · --:--</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
+        <button class="icon-btn" id="settingsBtn" title="Настройки подключений">⚙️</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: GOOGLE CALENDAR -->
+      <section class="tab-panel active" id="tab-calendar">
+        <div class="section-row">
+          <span class="section-title">Google Календарь</span>
+          <a class="pill-link" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">Открыть ↗</a>
+        </div>
+
+        <div class="segmented" id="calModeSwitch">
+          <button data-mode="AGENDA" class="active">Список</button>
+          <button data-mode="WEEK">Неделя</button>
+          <button data-mode="MONTH">Месяц</button>
+        </div>
+
+        <div class="calendar-frame-wrap" id="calFrameWrap">
+          <iframe id="gcalIframe" title="Google Календарь" frameborder="0" scrolling="yes"></iframe>
+        </div>
+
+        <div class="card empty-cal" id="calEmptyCard" style="display:none;">
+          <div style="font-size:32px;margin-bottom:8px;">📅</div>
+          <div style="font-weight:700;color:var(--text);margin-bottom:6px;">Календарь не настроен</div>
+          <div style="font-size:13px;margin-bottom:14px;">Укажите email календаря в Настройках или откройте вашу персональную ссылку запуска.</div>
+          <button class="btn btn-primary" id="openCalSettingsBtn">⚙️ Настроить календарь</button>
+        </div>
+
+        <div class="cal-footer">
+          <span id="calAccountLabel">Не указан · Europe/Moscow</span>
+          <button class="pill-link" id="reloadCalBtn">↻ Обновить</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: BITRIX24 + TELEGRAM -->
+      <section class="tab-panel" id="tab-bitrix">
+        <div class="section-row">
+          <span class="section-title">Битрикс24 → Telegram</span>
+          <a class="pill-link" id="actionsLink" href="https://github.com" target="_blank" rel="noopener">Actions ↗</a>
+        </div>
+
+        <div class="notice blue" id="ghHint">
+          <strong>Живой запуск сводок в 1 тап</strong>
+          Укажите GitHub Token (с правами <code>repo</code> / <code>workflow</code>) в <b>⚙️ Настройках</b> — он сохранится локально на вашем iPhone и кнопки ниже будут сразу запускать сводки в Telegram.
+        </div>
+
+        <div class="action-grid">
+          <button class="action-tile" data-shift="auto">
+            <div class="tile-icon">📊</div>
+            <div class="tile-title">Полная сводка</div>
+            <div class="tile-desc">Вывозы, производство, задачи + погода</div>
+          </button>
+          <button class="action-tile" data-shift="morning">
+            <div class="tile-icon amber">🌅</div>
+            <div class="tile-title">Утренняя смена</div>
+            <div class="tile-desc">14:00–07:00 МСК + погода</div>
+          </button>
+          <button class="action-tile" data-shift="day">
+            <div class="tile-icon green">☀️</div>
+            <div class="tile-title">Дневная смена</div>
+            <div class="tile-desc">07:00–14:00 МСК + задачи</div>
+          </button>
+          <button class="action-tile" data-shift="tasks_only">
+            <div class="tile-icon purple">✅</div>
+            <div class="tile-title">Только задачи</div>
+            <div class="tile-desc">Оперативный срез задач</div>
+          </button>
+          <button class="action-tile" data-shift="weather_only">
+            <div class="tile-icon">🌤️</div>
+            <div class="tile-title">Только погода</div>
+            <div class="tile-desc">Сводка погоды в Telegram</div>
+          </button>
+          <button class="action-tile" data-shift="analyze">
+            <div class="tile-icon purple">🔍</div>
+            <div class="tile-title">Аудит Битрикс24</div>
+            <div class="tile-desc">Снимок отчётов и задач</div>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-row" style="margin-top:0;">
+            <span class="section-title">Telegram-бот</span>
+            <span class="badge ok" id="tgBotBadge">Настроить в ⚙️</span>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-telegram" id="tgBotLink" href="https://t.me" target="_blank" rel="noopener">✈️ Открыть бота</a>
+            <button class="btn btn-secondary" id="refreshRunsBtn">↻ Статус запусков</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-row" style="margin-top:0;">
+            <span class="section-title">Последние запуски</span>
+            <span class="run-meta" id="runsUpdated">—</span>
+          </div>
+          <div id="runsList">
+            <div class="run-meta">Укажите репозиторий и GitHub Token в ⚙️ Настройках для отображения истории.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: YANDEX SMART HOME -->
+      <section class="tab-panel" id="tab-home">
+        <div class="section-row">
+          <span class="section-title">Умный дом Яндекса</span>
+          <button class="pill-link" id="reloadHomeBtn">↻ Обновить</button>
+        </div>
+
+        <div class="notice amber" id="homeNotice">
+          <strong>Демо-режим (нужен мини-прокси)</strong>
+          Браузер iPhone не может обращаться к <code>api.iot.yandex.net</code> напрямую из-за CORS. Укажите URL своего прокси (Cloudflare Worker / Firebase / VPS) и PIN в <b>⚙️ Настройках</b> для реального управления.
+        </div>
+
+        <div class="section-row">
+          <span class="section-title">Сценарии</span>
+        </div>
+        <div class="scenario-strip" id="scenarioStrip">
+          <button class="scenario-pill" data-scenario="Доброе утро">☀️ Доброе утро</button>
+          <button class="scenario-pill" data-scenario="Я ушёл">🚪 Я ушёл</button>
+          <button class="scenario-pill" data-scenario="Вечерний свет">🌆 Вечерний свет</button>
+          <button class="scenario-pill" data-scenario="Спокойной ночи">🌙 Спокойной ночи</button>
+        </div>
+
+        <div class="section-row">
+          <span class="section-title">Устройства</span>
+        </div>
+        <div class="device-grid" id="deviceGrid"></div>
+      </section>
+
+      <!-- TAB 4: ANTIGRAVITY REMOTE -->
+      <section class="tab-panel" id="tab-antigravity">
+        <div class="section-row">
+          <span class="section-title">Google Antigravity · Remote</span>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px;">🚀 Удалённое управление агентами</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.45;margin-bottom:12px;">
+            Облачные сессии Remote Agents 24/7 и подключённые ПК через Remote Control в браузере iPhone.
+          </div>
+          <a class="btn btn-primary" href="https://antigravity.google.com" target="_blank" rel="noopener">
+            Открыть Antigravity Web ↗
+          </a>
+        </div>
+
+        <div class="section-row">
+          <span class="section-title">Быстрые команды (тап → копировать)</span>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="prompt-item" data-prompt="Собери и отправь актуальную сменную сводку Битрикс24 в Telegram прямо сейчас.">
+            <span class="prompt-text">📊 Собери и отправь сменную сводку Битрикс24 в Telegram</span>
+            <span class="copy-tag">Копировать</span>
+          </div>
+          <div class="prompt-item" data-prompt="Проверь просроченные задачи и расхождения по весу на производстве в Битрикс24 за сегодня.">
+            <span class="prompt-text">⚠️ Проверь просрочки и расхождения по весу за сегодня</span>
+            <span class="copy-tag">Копировать</span>
+          </div>
+          <div class="prompt-item" data-prompt="Проверь статус последних запусков GitHub Actions по сводкам.">
+            <span class="prompt-text">⚙️ Проверь статус GitHub Actions по сводкам</span>
+            <span class="copy-tag">Копировать</span>
+          </div>
+          <div class="prompt-item" data-prompt="Покажи список устройств и сценариев в Яндекс Умном доме.">
+            <span class="prompt-text">💡 Покажи устройства и сценарии Яндекс Умного дома</span>
+            <span class="copy-tag">Копировать</span>
+          </div>
+        </div>
+
+        <div class="notice green">
+          <strong>Установка на экран «Домой» (Safari iOS)</strong>
+          1. Откройте вашу персональную ссылку в <b>Safari</b>.<br/>
+          2. Нажмите <b>Поделиться → На экран «Домой» → Добавить</b>.<br/>
+          3. Запустите иконку с экрана «Домой» и введите GitHub Token в <b>⚙️ Настройках</b>.
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" data-tab="calendar">
+        <span class="t-ico">📅</span>
+        <span>Календарь</span>
+      </button>
+      <button class="tab-btn" data-tab="bitrix">
+        <span class="t-ico">📊</span>
+        <span>Битрикс24</span>
+      </button>
+      <button class="tab-btn" data-tab="home">
+        <span class="t-ico">💡</span>
+        <span>Умный дом</span>
+      </button>
+      <button class="tab-btn" data-tab="antigravity">
+        <span class="t-ico">🚀</span>
+        <span>Antigravity</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2>⚙️ Настройки подключений</h2>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="cfgCalSrc">Google Календарь (email или ID)</label>
+        <input id="cfgCalSrc" type="text" placeholder="name@gmail.com" />
+      </div>
+
+      <div class="field">
+        <label for="cfgCalTz">Часовой пояс</label>
+        <input id="cfgCalTz" type="text" placeholder="Europe/Moscow" />
+      </div>
+
+      <div class="field">
+        <label for="cfgGhRepo">GitHub репозиторий (owner/repo)</label>
+        <input id="cfgGhRepo" type="text" placeholder="owner/repo" />
+      </div>
+
+      <div class="field">
+        <label for="cfgGhWorkflow">Файл workflow GitHub Actions</label>
+        <input id="cfgGhWorkflow" type="text" placeholder="bitrix-summary.yml" />
+      </div>
+
+      <div class="field">
+        <label for="cfgGhToken">GitHub Personal Access Token</label>
+        <input id="cfgGhToken" type="password" placeholder="ghp_... или github_pat_..." autocomplete="off" />
+        <small>Хранится только на этом устройстве (localStorage) и отправляется напрямую в api.github.com.</small>
+      </div>
+
+      <div class="field">
+        <label for="cfgTgBot">Telegram-бот (username без @)</label>
+        <input id="cfgTgBot" type="text" placeholder="MySummaryBot" />
+      </div>
+
+      <div class="field">
+        <label for="cfgProxyUrl">URL прокси Умного дома Яндекса (опционально)</label>
+        <input id="cfgProxyUrl" type="url" placeholder="https://your-proxy.workers.dev" />
+      </div>
+
+      <div class="field">
+        <label for="cfgProxyPin">PIN доступа к прокси (опционально)</label>
+        <input id="cfgProxyPin" type="password" placeholder="Секретный PIN" autocomplete="off" />
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" id="saveSettingsBtn">Сохранить</button>
+        <button class="btn btn-danger" id="clearSettingsBtn">Сбросить</button>
+      </div>
+      <button class="btn btn-secondary" id="copySetupLinkBtn" style="margin-top:8px;">🔗 Скопировать ссылку настройки (без токенов)</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "iphone_control_hub_v2";
+
+    const DEFAULT_CFG = {
+      calSrc: "",
+      calTz: "Europe/Moscow",
+      calMode: "AGENDA",
+      ghRepo: "",
+      ghWorkflow: "bitrix-summary.yml",
+      ghToken: "",
+      tgBot: "",
+      proxyUrl: "",
+      proxyPin: "",
+      theme: "dark"
+    };
+
+    let cfg = loadConfig();
+    applyHashBootstrap();
+
+    let demoDevices = [
+      { id: "d1", name: "Основной свет", room: "Гостиная", icon: "💡", on: true },
+      { id: "d2", name: "Рабочий стол", room: "Кабинет", icon: "🖥️", on: true },
+      { id: "d3", name: "Кондиционер", room: "Спальня", icon: "❄️", on: false },
+      { id: "d4", name: "Тёплый пол", room: "Ванная", icon: "🔥", on: false },
+      { id: "d5", name: "Увлажнитель", room: "Спальня", icon: "💧", on: true },
+      { id: "d6", name: "Розетка кофе", room: "Кухня", icon: "☕", on: false }
+    ];
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_CFG, ...JSON.parse(raw) } : { ...DEFAULT_CFG };
+      } catch {
+        return { ...DEFAULT_CFG };
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    // Allows personalizing non-secret fields via URL hash (#cal=...&repo=...&bot=...&tz=...).
+    // Never accepts secrets/tokens from the URL hash.
+    function applyHashBootstrap() {
+      const hash = (window.location.hash || "").replace(/^#/, "");
+      if (!hash) return;
+      const params = new URLSearchParams(hash);
+      let changed = false;
+      const map = [
+        ["cal", "calSrc"],
+        ["tz", "calTz"],
+        ["repo", "ghRepo"],
+        ["wf", "ghWorkflow"],
+        ["bot", "tgBot"],
+        ["proxy", "proxyUrl"]
+      ];
+      for (const [param, key] of map) {
+        const val = params.get(param);
+        if (val && val.trim() && !cfg[key]) {
+          cfg[key] = val.trim();
+          changed = true;
+        }
+      }
+      if (changed) saveConfig();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Clock
+    function updateClock() {
+      const tz = cfg.calTz || "Europe/Moscow";
+      try {
+        const fmt = new Intl.DateTimeFormat("ru-RU", {
+          timeZone: tz,
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date());
+        document.getElementById("mskClock").textContent = (tz === "Europe/Moscow" ? "Москва · " : tz + " · ") + fmt;
+      } catch {
+        document.getElementById("mskClock").textContent = tz;
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    // Theme
+    function applyTheme() {
+      document.body.classList.toggle("light", cfg.theme === "light");
+      document.getElementById("themeBtn").textContent = cfg.theme === "light" ? "☀️" : "🌙";
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", cfg.theme === "light" ? "#f2f4f8" : "#0b0f19");
+    }
+    applyTheme();
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      cfg.theme = cfg.theme === "light" ? "dark" : "light";
+      saveConfig();
+      applyTheme();
+    });
+
+    // Tab navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+        if (target === "bitrix" && cfg.ghToken && cfg.ghRepo) fetchWorkflowRuns();
+        if (target === "home" && cfg.proxyUrl) fetchSmartHome();
+      });
+    });
+
+    // Calendar
+    function buildCalUrl(mode) {
+      const src = encodeURIComponent(cfg.calSrc);
+      const tz = encodeURIComponent(cfg.calTz || "Europe/Moscow");
+      return `https://calendar.google.com/calendar/embed?src=${src}&ctz=${tz}&mode=${mode}&showTitle=0&showPrint=0&showCalendars=0&showTz=0`;
+    }
+
+    function updateCalendar() {
+      const wrap = document.getElementById("calFrameWrap");
+      const empty = document.getElementById("calEmptyCard");
+      const iframe = document.getElementById("gcalIframe");
+      const label = document.getElementById("calAccountLabel");
+
+      document.querySelectorAll("#calModeSwitch button").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === (cfg.calMode || "AGENDA"));
+      });
+
+      if (!cfg.calSrc) {
+        wrap.style.display = "none";
+        empty.style.display = "block";
+        label.textContent = "Календарь не задан";
+        return;
+      }
+      wrap.style.display = "block";
+      empty.style.display = "none";
+      iframe.src = buildCalUrl(cfg.calMode || "AGENDA");
+      label.textContent = `${cfg.calSrc} · ${cfg.calTz || "Europe/Moscow"}`;
+    }
+
+    document.querySelectorAll("#calModeSwitch button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cfg.calMode = btn.dataset.mode;
+        saveConfig();
+        updateCalendar();
+      });
+    });
+
+    document.getElementById("reloadCalBtn").addEventListener("click", () => {
+      if (!cfg.calSrc) return openSettings();
+      document.getElementById("gcalIframe").src = buildCalUrl(cfg.calMode || "AGENDA") + "&_t=" + Date.now();
+      showToast("Календарь обновлён");
+    });
+
+    document.getElementById("openCalSettingsBtn").addEventListener("click", openSettings);
+
+    // Telegram & GitHub UI sync
+    function updateIntegrationsUi() {
+      const bot = (cfg.tgBot || "").replace(/^@/, "");
+      const badge = document.getElementById("tgBotBadge");
+      const link = document.getElementById("tgBotLink");
+      if (bot) {
+        badge.textContent = "@" + bot;
+        link.href = "https://t.me/" + encodeURIComponent(bot);
+      } else {
+        badge.textContent = "Настроить в ⚙️";
+        link.href = "https://t.me";
+      }
+
+      const actionsLink = document.getElementById("actionsLink");
+      actionsLink.href = cfg.ghRepo ? `https://github.com/${cfg.ghRepo}/actions` : "https://github.com";
+      document.getElementById("ghHint").style.display = (cfg.ghToken && cfg.ghRepo) ? "none" : "block";
+    }
+
+    // Bitrix24 GitHub Actions dispatch
+    async function triggerShift(shift, tileEl) {
+      if (!cfg.ghToken || !cfg.ghRepo) {
+        showToast("Укажите репозиторий и GitHub Token в ⚙️");
+        openSettings();
+        return;
+      }
+      tileEl.classList.add("loading");
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${cfg.ghRepo}/actions/workflows/${cfg.ghWorkflow || "bitrix-summary.yml"}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${cfg.ghToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main", inputs: { shift } })
+          }
+        );
+        if (res.status === 204) {
+          showToast(`Запущено: ${shift} → ждите в Telegram`);
+          setTimeout(fetchWorkflowRuns, 3000);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showToast("Ошибка GitHub: " + (err.message || res.status));
+        }
+      } catch {
+        showToast("Сетевая ошибка при запуске");
+      } finally {
+        tileEl.classList.remove("loading");
+      }
+    }
+
+    document.querySelectorAll(".action-tile[data-shift]").forEach(tile => {
+      tile.addEventListener("click", () => triggerShift(tile.dataset.shift, tile));
+    });
+
+    async function fetchWorkflowRuns() {
+      const listEl = document.getElementById("runsList");
+      if (!cfg.ghToken || !cfg.ghRepo) return;
+      listEl.innerHTML = `<div class="run-meta">Загрузка истории...</div>`;
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${cfg.ghRepo}/actions/workflows/${cfg.ghWorkflow || "bitrix-summary.yml"}/runs?per_page=5`,
+          {
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${cfg.ghToken}`
+            }
+          }
+        );
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const runs = data.workflow_runs || [];
+        document.getElementById("runsUpdated").textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        if (!runs.length) {
+          listEl.innerHTML = `<div class="run-meta">Запусков пока нет.</div>`;
+          return;
+        }
+        listEl.innerHTML = runs.map(r => {
+          const st = r.status !== "completed" ? "run" : (r.conclusion === "success" ? "ok" : "err");
+          const label = r.status !== "completed" ? "В работе" : (r.conclusion === "success" ? "Готово" : (r.conclusion || "Ошибка"));
+          const dt = new Date(r.created_at).toLocaleString("ru-RU", {
+            timeZone: cfg.calTz || "Europe/Moscow",
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          return `
+            <div class="run-item">
+              <div>
+                <div class="run-title">${r.event === "workflow_dispatch" ? "Ручной запуск" : "По расписанию"} #${r.run_number}</div>
+                <div class="run-meta">${dt}</div>
+              </div>
+              <a class="badge ${st}" style="text-decoration:none;" href="${r.html_url}" target="_blank" rel="noopener">${label}</a>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        listEl.innerHTML = `<div class="run-meta">Не удалось загрузить историю (${e.message}).</div>`;
+      }
+    }
+
+    document.getElementById("refreshRunsBtn").addEventListener("click", () => {
+      if (!cfg.ghToken || !cfg.ghRepo) {
+        showToast("Укажите репозиторий и GitHub Token в ⚙️");
+        openSettings();
+      } else {
+        fetchWorkflowRuns();
+        showToast("Обновляем статусы...");
+      }
+    });
+
+    // Smart Home
+    function renderDevices(devices, isLive) {
+      const grid = document.getElementById("deviceGrid");
+      grid.innerHTML = devices.map(d => `
+        <div class="device-card ${d.on ? "on" : ""}" data-id="${d.id}">
+          <div class="device-top">
+            <span class="device-icon">${d.icon || "💡"}</span>
+            <div class="switch-pill"></div>
+          </div>
+          <div>
+            <div class="device-name">${d.name}</div>
+            <div class="device-room">${d.room || "Дом"} · ${d.on ? "Вкл" : "Выкл"}</div>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".device-card").forEach(card => {
+        card.addEventListener("click", async () => {
+          const id = card.dataset.id;
+          const dev = devices.find(x => x.id === id);
+          if (!dev) return;
+          const nextState = !dev.on;
+          if (!isLive) {
+            dev.on = nextState;
+            renderDevices(devices, false);
+            showToast(`Демо: ${dev.name} → ${nextState ? "Вкл" : "Выкл"}`);
+            return;
+          }
+          try {
+            const res = await fetch(cfg.proxyUrl.replace(/\/$/, "") + "/api/yandex/device", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Hub-Pin": cfg.proxyPin || ""
+              },
+              body: JSON.stringify({ id, on: nextState })
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            dev.on = nextState;
+            renderDevices(devices, true);
+            showToast(`${dev.name} → ${nextState ? "Вкл" : "Выкл"}`);
+          } catch (e) {
+            showToast("Ошибка прокси: " + e.message);
+          }
+        });
+      });
+    }
+
+    async function fetchSmartHome() {
+      const notice = document.getElementById("homeNotice");
+      if (!cfg.proxyUrl) {
+        notice.style.display = "block";
+        renderDevices(demoDevices, false);
+        return;
+      }
+      try {
+        const res = await fetch(cfg.proxyUrl.replace(/\/$/, "") + "/api/yandex/info", {
+          headers: { "X-Hub-Pin": cfg.proxyPin || "" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        notice.style.display = "none";
+        renderDevices(data.devices || [], true);
+        if (Array.isArray(data.scenarios) && data.scenarios.length) {
+          const strip = document.getElementById("scenarioStrip");
+          strip.innerHTML = data.scenarios.map(s =>
+            `<button class="scenario-pill" data-live-scenario="${s.id}">⚡ ${s.name}</button>`
+          ).join("");
+          strip.querySelectorAll("[data-live-scenario]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              await fetch(cfg.proxyUrl.replace(/\/$/, "") + "/api/yandex/scenario", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Hub-Pin": cfg.proxyPin || "" },
+                body: JSON.stringify({ id: btn.dataset.liveScenario })
+              });
+              showToast("Сценарий запущен: " + btn.textContent);
+            });
+          });
+        }
+      } catch {
+        notice.style.display = "block";
+        renderDevices(demoDevices, false);
+        showToast("Прокси недоступен — показан демо-режим");
+      }
+    }
+
+    document.querySelectorAll(".scenario-pill[data-scenario]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        showToast(`Демо-сценарий «${btn.dataset.scenario}» (подключите прокси в ⚙️)`);
+      });
+    });
+
+    document.getElementById("reloadHomeBtn").addEventListener("click", () => {
+      fetchSmartHome();
+      showToast("Обновляем Умный дом...");
+    });
+
+    // Antigravity prompt copy
+    document.querySelectorAll(".prompt-item").forEach(item => {
+      item.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(item.dataset.prompt);
+          showToast("Команда скопирована — вставьте в Antigravity");
+        } catch {
+          showToast("Скопируйте текст вручную");
+        }
+      });
+    });
+
+    // Settings modal
+    const modal = document.getElementById("settingsModal");
+    function openSettings() {
+      document.getElementById("cfgCalSrc").value = cfg.calSrc || "";
+      document.getElementById("cfgCalTz").value = cfg.calTz || "Europe/Moscow";
+      document.getElementById("cfgGhRepo").value = cfg.ghRepo || "";
+      document.getElementById("cfgGhWorkflow").value = cfg.ghWorkflow || "bitrix-summary.yml";
+      document.getElementById("cfgGhToken").value = cfg.ghToken || "";
+      document.getElementById("cfgTgBot").value = cfg.tgBot || "";
+      document.getElementById("cfgProxyUrl").value = cfg.proxyUrl || "";
+      document.getElementById("cfgProxyPin").value = cfg.proxyPin || "";
+      modal.classList.add("open");
+    }
+    function closeSettings() { modal.classList.remove("open"); }
+
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+    modal.addEventListener("click", e => { if (e.target === modal) closeSettings(); });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      cfg.calSrc = document.getElementById("cfgCalSrc").value.trim();
+      cfg.calTz = document.getElementById("cfgCalTz").value.trim() || "Europe/Moscow";
+      cfg.ghRepo = document.getElementById("cfgGhRepo").value.trim();
+      cfg.ghWorkflow = document.getElementById("cfgGhWorkflow").value.trim() || "bitrix-summary.yml";
+      cfg.ghToken = document.getElementById("cfgGhToken").value.trim();
+      cfg.tgBot = document.getElementById("cfgTgBot").value.trim().replace(/^@/, "");
+      cfg.proxyUrl = document.getElementById("cfgProxyUrl").value.trim();
+      cfg.proxyPin = document.getElementById("cfgProxyPin").value.trim();
+      saveConfig();
+      updateClock();
+      updateCalendar();
+      updateIntegrationsUi();
+      if (cfg.ghToken && cfg.ghRepo) fetchWorkflowRuns();
+      fetchSmartHome();
+      closeSettings();
+      showToast("Настройки сохранены");
+    });
+
+    document.getElementById("clearSettingsBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      cfg = { ...DEFAULT_CFG };
+      updateCalendar();
+      updateIntegrationsUi();
+      fetchSmartHome();
+      document.getElementById("runsList").innerHTML = `<div class="run-meta">Настройки очищены.</div>`;
+      closeSettings();
+      showToast("Настройки сброшены");
+    });
+
+    document.getElementById("copySetupLinkBtn").addEventListener("click", async () => {
+      const p = new URLSearchParams();
+      if (cfg.calSrc) p.set("cal", cfg.calSrc);
+      if (cfg.calTz && cfg.calTz !== "Europe/Moscow") p.set("tz", cfg.calTz);
+      if (cfg.ghRepo) p.set("repo", cfg.ghRepo);
+      if (cfg.ghWorkflow && cfg.ghWorkflow !== "bitrix-summary.yml") p.set("wf", cfg.ghWorkflow);
+      if (cfg.tgBot) p.set("bot", cfg.tgBot);
+      if (cfg.proxyUrl) p.set("proxy", cfg.proxyUrl);
+      const url = `${window.location.origin}${window.location.pathname}${p.toString() ? "#" + p.toString() : ""}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Ссылка настройки скопирована");
+      } catch {
+        showToast(url);
+      }
+    });
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Init
+    updateCalendar();
+    updateIntegrationsUi();
+    renderDevices(demoDevices, false);
+    if (cfg.ghToken && cfg.ghRepo) fetchWorkflowRuns();
+  </script>
+</body>
+</html>
