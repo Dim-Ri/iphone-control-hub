@@ -1,0 +1,24 @@
+{
+  "name": "Пульт iPhone · Antigravity Hub",
+  "short_name": "Пульт Hub",
+  "description": "Единая мобильная панель управления: Google Календарь, сводки Битрикс24, Telegram, Умный дом и Antigravity.",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
